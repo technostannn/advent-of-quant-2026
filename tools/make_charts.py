@@ -103,3 +103,36 @@ ax.legend(frameon=False, loc="upper left")
 note(ax, 20, 39, "off by 14", 0, 18)
 note(ax, 10, 23, "off by 8", 0, 18)
 save(fig, "day-24.png")
+
+r = DAYS["25"]
+rows = [x.split() for x in r["map_rows"]]
+starts = r["starts_by_square_A1_to_L12"]
+fig, ax = plt.subplots(figsize=(8.4, 7.6), dpi=150)
+ax.set_title("Day 25: the winner started top-right and swept the top row first", loc="left", fontsize=13, fontweight="bold", color=INK, pad=26)
+for y in range(12):
+    for x in range(12):
+        k = rows[y][x]
+        ax.add_patch(plt.Rectangle((x - .47, y - .47), .94, .94, color={"T": "#cfe3d4", "P": "#cfe0ee", "S": "#f3e3a8"}.get(k, "#f5f5f5"), lw=0))
+        if k.isdigit():
+            ax.text(x + .3, y + .3, k, ha="center", va="center", fontsize=9, color=MUTED)
+for start, moves, colour, off, label in (((1, 11), "ENNWWNNNNNNNENNESEESEEEESESWWSSW", ORANGE, -.08, "mine (53rd)"), ((11, 1), "WWNWWWSSWWNWNWSWWSSSSEESSSENEEEN", BLUE, .08, "winner")):
+    x, y = start
+    px, py = [x + off], [y + off]
+    for m in moves:
+        x, y = x + (m == "E") - (m == "W"), y + (m == "S") - (m == "N")
+        px.append(x + off); py.append(y + off)
+    ax.plot(px, py, color=colour, lw=3, solid_joinstyle="round", label=label)
+    ax.plot(px[:1], py[:1], "o", ms=11, color=colour, mec="white", mew=2)
+for i, n in enumerate(starts):
+    if n >= 15:
+        ax.text(i % 12 - .28, i // 12 - .3, str(n), ha="center", va="center", fontsize=9, fontweight="bold", color=INK)
+ax.text(5.5, 5.5, "shed", ha="center", va="center", fontsize=10, color=MUTED)
+ax.set_xlim(-.5, 11.5); ax.set_ylim(11.5, -.5)
+ax.set_aspect("equal")
+ax.set_xticks(range(12), "ABCDEFGHIJKL"); ax.set_yticks(range(12), range(1, 13))
+ax.xaxis.tick_top(); ax.tick_params(length=0)
+for s in ax.spines.values():
+    s.set_visible(False)
+ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(.5, -.01), ncol=2)
+fig.text(.5, .008, "Bold number: players who started there (15 or more). Small number: presents in the house.", ha="center", fontsize=9, color=MUTED)
+save(fig, "day-25.png")
